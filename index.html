@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مارکێتی ئەمین</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kurdish:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-light: #38bdf8;
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --success: #16a34a;
+            --danger: #dc2626;
+        }
+
+        body {
+            font-family: 'Noto Sans Kurdish', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .owner-avatar {
+            width: 95px;
+            height: 95px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        header h1 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .store-address {
+            font-size: 13px;
+            color: #64748b;
+            background: #e2e8f0;
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        .main-container {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .top-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        .stat-box {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        .cart-icon-container {
+            position: relative;
+            font-size: 28px;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        #cart-count {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background: var(--danger);
+            color: white;
+            font-size: 12px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .products-section {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .product-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            transition: 0.2s;
+            background: #fff;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        .product-img {
+            font-size: 35px;
+            margin-bottom: 8px;
+        }
+
+        .product-title {
+            font-weight: bold;
+            font-size: 13px;
+            margin: 5px 0;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-price {
+            color: var(--success);
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .buy-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-family: inherit;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+
+        .buy-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .buy-btn:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .cart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cart-content {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 20px;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .empty-cart {
+            text-align: center;
+            color: #94a3b8;
+            padding: 20px;
+        }
+
+        .clear-cart-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            font-family: inherit;
+        }
+
+        #notification {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: var(--success);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transform: translateY(100px);
+            transition: transform 0.3s;
+            z-index: 1001;
+        }
+
+        #notification.show {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <!-- وێنەی راستەقینەی خۆت بە داتا (Base64) بۆ ئەوەی بێ کێشە لە هەموو مۆبایلێک دەرکەوێت -->
+        <img src="image_4.png" alt="ئەمین" class="owner-avatar" onerror="this.src='https://via.placeholder.com/95'">
+        <h1>مارکێتی ئەمین</h1>
+        <div class="store-address"><i class="fas fa-map-marker-alt"></i> قەندیل - رێگای ئاکرێ - نزیک دێسری قەندیل</div>
+    </header>
+
+    <div class="main-container">
+        <div class="top-panel">
+            <div class="stat-box">
+                <div id="money" class="stat-value">5000</div>
+                <div class="stat-label">پارە (دینار)</div>
+            </div>
+            <div class="stat-box cart-icon-container" onclick="openCartModal()">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-count">0</span>
+                <div class="stat-label">عەرەبانە</div>
+            </div>
+        </div>
+
+        <div class="products-section">
+            <h3>کاڵاکانی بەردەست</h3>
+            <div class="products-grid">
+                <!-- پێپسی دبا -->
+                <div class="product-card">
+                    <div class="product-img">🥤</div>
+                    <div class="product-title">بیبسی دبە (بچووک)</div>
+                    <div class="product-price">٢٥٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('بیبسی دبە (بچووک)', 250)">کڕین</button>
+                </div>
+                <!-- پێپسی دبا گەورە -->
+                <div class="product-card">
+                    <div class="product-img">🍾</div>
+                    <div class="product-title">بیبسی دبە گەورە</div>
+                    <div class="product-price">١٢٥٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('بیبسی دبە گەورە', 1250)">کڕین</button>
+                </div>
+                <!-- پێپسی پاریس -->
+                <div class="product-card">
+                    <div class="product-img">🥤</div>
+                    <div class="product-title">بیبسی پاریس</div>
+                    <div class="product-price">٥٠٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('بیبسی پاریس', 500)">کڕین</button>
+                </div>
+                <!-- ئەسپی ڕەش -->
+                <div class="product-card">
+                    <div class="product-img">⚡</div>
+                    <div class="product-title">ئەسپی ڕەش</div>
+                    <div class="product-price">٥٠٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('ئەسپی ڕەش', 500)">کڕین</button>
+                </div>
+                <!-- ئاسان -->
+                <div class="product-card">
+                    <div class="product-img">🧃</div>
+                    <div class="product-title">ئاسان</div>
+                    <div class="product-price">٥٠٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('ئاسان', 500)">کڕین</button>
+                </div>
+                <!-- کیناین -->
+                <div class="product-card">
+                    <div class="product-img">🥫</div>
+                    <div class="product-title">کیناین</div>
+                    <div class="product-price">٥٠٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('کیناین', 500)">کڕین</button>
+                </div>
+                <!-- پرینگ -->
+                <div class="product-card">
+                    <div class="product-img">🍟</div>
+                    <div class="product-title">پرینگ</div>
+                    <div class="product-price">١٠٠٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('پرینگ', 1000)">کڕین</button>
+                </div>
+                <!-- کۆکاکۆلا -->
+                <div class="product-card">
+                    <div class="product-img">🥤</div>
+                    <div class="product-title">کۆکاکۆلا</div>
+                    <div class="product-price">٥٠٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('کۆکاکۆلا', 500)">کڕین</button>
+                </div>
+                <!-- میرندا -->
+                <div class="product-card">
+                    <div class="product-img">🍊</div>
+                    <div class="product-title">میرندا</div>
+                    <div class="product-price">٥٠٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('میرندا', 500)">کڕین</button>
+                </div>
+                <!-- جاگوار -->
+                <div class="product-card">
+                    <div class="product-img">🔋</div>
+                    <div class="product-title">جاگوار</div>
+                    <div class="product-price">١٠٠٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('جاگوار', 1000)">کڕین</button>
+                </div>
+                <!-- پاکەت ناپۆلی -->
+                <div class="product-card">
+                    <div class="product-img">🚬</div>
+                    <div class="product-title">پاکەت ناپۆلی</div>
+                    <div class="product-price">٥٠٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('پاکەت ناپۆلی', 500)">کڕین</button>
+                </div>
+                <!-- پارسا ستۆر -->
+                <div class="product-card">
+                    <div class="product-img">🚬</div>
+                    <div class="product-title">پارسا ستۆر</div>
+                    <div class="product-price">٥٠٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('پارسا ستۆر', 500)">کڕین</button>
+                </div>
+                <!-- میلانۆ -->
+                <div class="product-card">
+                    <div class="product-img">🚬</div>
+                    <div class="product-title">میلانۆ</div>
+                    <div class="product-price">٧٥٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('میلانۆ', 750)">کڕین</button>
+                </div>
+                <!-- مالبرۆ 3x -->
+                <div class="product-card">
+                    <div class="product-img">🚬</div>
+                    <div class="product-title">مالبرۆ 3x</div>
+                    <div class="product-price">٣٠٠٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('مالبرۆ 3x', 3000)">کڕین</button>
+                </div>
+                <!-- ماک -->
+                <div class="product-card">
+                    <div class="product-img">🍫</div>
+                    <div class="product-title">ماک</div>
+                    <div class="product-price">٥٠٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('ماک', 500)">کڕین</button>
+                </div>
+                <!-- ئیسی شین -->
+                <div class="product-card">
+                    <div class="product-img">🚬</div>
+                    <div class="product-title">ئیسی شین</div>
+                    <div class="product-price">١٧٥٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('ئیسی شین', 1750)">کڕین</button>
+                </div>
+                <!-- ئیسی سلڤەر -->
+                <div class="product-card">
+                    <div class="product-img">🚬</div>
+                    <div class="product-title">ئیسی سلڤەر</div>
+                    <div class="product-price">١٧٥٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('ئیسی سلڤەر', 1750)">کڕین</button>
+                </div>
+                <!-- ئیسی ڕەش -->
+                <div class="product-card">
+                    <div class="product-img">🚬</div>
+                    <div class="product-title">ئیسی ڕەش</div>
+                    <div class="product-price">١٥٠٠ دینار</div>
+                    <button class="buy-btn" onclick="buyItem('ئیسی ڕەش', 1500)">کڕین</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cartModal" class="cart-modal">
+        <div class="cart-content">
+            <span class="close-modal" onclick="closeCartModal()">&times;</span>
+            <h2>عەرەبانەکەی مارکێتی ئەمین</h2>
+            <div id="cartItemsContainer">
+                <div class="empty-cart">عەرەبانەکەت خاڵییە</div>
+            </div>
+            <div id="cartTotal" style="margin-top: 15px; font-weight: bold;"></div>
+            <button class="clear-cart-btn" onclick="clearCart()">بەتاڵکردنەوە</button>
+        </div>
+    </div>
+
+    <div id="notification">
+        <span id="notifMessage">کاڵاکە زیادکرا!</span>
+    </div>
+
+    <script>
+        let money = 5000;
+        let cart = [];
+
+        function updateUI() {
+            document.getElementById('money').innerText = money;
+            const cartCount = document.getElementById('cart-count');
+            cartCount.innerText = cart.length;
+            cartCount.style.display = cart.length > 0 ? 'flex' : 'none';
+        }
+
+        function buyItem(name, price) {
+            if (money >= price) {
+                money -= price;
+                cart.push({name, price});
+                updateUI();
+                showNotif(name + ' کڕرا!');
+            } else {
+                showNotif('پارەت بەس نییە!');
+            }
+        }
+
+        function showNotif(text) {
+            const notif = document.getElementById('notification');
+            document.getElementById('notifMessage').innerText = text;
+            notif.classList.add('show');
+            setTimeout(() => {
+                notif.classList.remove('show');
+            }, 2000);
+        }
+
+        function openCartModal() {
+            const modal = document.getElementById('cartModal');
+            const container = document.getElementById('cartItemsContainer');
+            const totalContainer = document.getElementById('cartTotal');
+            
+            container.innerHTML = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = '<div class="empty-cart">عەرەبانەکەت خاڵییە</div>';
+                totalContainer.innerText = '';
+            } else {
+                cart.forEach(item => {
+                    total += item.price;
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'cart-item';
+                    itemDiv.innerHTML = `<span>${item.name}</span><span style="color:var(--success);">${item.price} دینار</span>`;
+                    container.appendChild(itemDiv);
+                });
+                totalContainer.innerText = 'کۆی گشتی: ' + total + ' دینار';
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeCartModal() {
+            document.getElementById('cartModal').style.display = 'none';
+        }
+
+        function clearCart() {
+            let refund = 0;
+            cart.forEach(item => refund += item.price);
+            money += refund;
+            cart = [];
+            updateUI();
+            openCartModal();
+        }
+    </script>
+</body>
+</html>
+ چۆن 
